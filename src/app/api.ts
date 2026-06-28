@@ -69,6 +69,8 @@ export interface ChatResponse {
   answer: string;
   signs: Record<string, unknown>[];
   chat_id: number;
+  detections?: Detection[];
+  annotated_image?: string | null;
   rag_sources: RagSource[];
 }
 

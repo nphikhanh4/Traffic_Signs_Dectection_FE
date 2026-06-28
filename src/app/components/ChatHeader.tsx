@@ -14,13 +14,6 @@ export function ChatHeader() {
         Nhận diện biển báo giao thông
       </h1>
       <div className="flex items-center gap-3">
-        <div
-          className="px-3 py-1 rounded-full border flex items-center gap-2"
-          style={{ borderColor: 'rgba(0, 0, 0, 0.15)', fontSize: '13px', color: '#5A5A72' }}
-        >
-          <div className="w-2 h-2 rounded-full" style={{ background: '#27AE60' }} />
-          YOLO + RAG
-        </div>
         <button className="p-2 hover:bg-gray-100 rounded">
           <Download size={18} color="#5A5A72" />
         </button>

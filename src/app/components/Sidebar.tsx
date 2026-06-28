@@ -57,10 +57,12 @@ export function Sidebar({ onNewChat, chatHistory, activeChatId, onSelectChat, on
               className="w-10 h-10 rounded-full flex items-center justify-center"
               style={{ background: '#E74C3C' }}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" stroke="white" strokeWidth="2" />
-                <rect x="9" y="9" width="6" height="6" rx="1" fill="white" />
-              </svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <rect x="8" y="2" width="8" height="20" rx="4" fill="rgba(255,255,255,0.18)" />
+                  <circle cx="12" cy="7" r="2.2" fill="#FF6B6B" />
+                  <circle cx="12" cy="12" r="2.2" fill="#FFD93D" />
+                  <circle cx="12" cy="17" r="2.2" fill="#6BCB77" />
+                </svg>
             </div>
             <span style={{ fontWeight: 700, fontSize: '16px', color: '#1A1A2E' }}>
               TrafficVision AI
