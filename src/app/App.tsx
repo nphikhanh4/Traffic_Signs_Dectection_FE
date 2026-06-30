@@ -100,20 +100,13 @@ export default function App() {
   useEffect(() => {
     const boot = async () => {
       const token = getStoredToken();
-      if (!token) {
-        setBooting(false);
-        return;
-      }
-
+      if (!token) { setBooting(false); return; }
       try {
         const currentUser = await api.me();
         setUser(currentUser);
         await loadChats();
-      } catch {
-        clearStoredToken();
-      } finally {
-        setBooting(false);
-      }
+      } catch { clearStoredToken(); }
+      finally { setBooting(false); }
     };
     boot();
   }, []);
@@ -164,25 +157,18 @@ export default function App() {
       setCurrentDetectedSigns(latestDetectedSigns);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không thể tải lịch sử chat.');
-    } finally {
-      setIsLoading(false);
-    }
+    } finally { setIsLoading(false); }
   };
 
   const handleDeleteChat = async (id: string) => {
     const chat = chatHistory.find((item) => item.id === id);
     const confirmed = window.confirm(`Xóa đoạn chat "${chat?.title || 'này'}"?`);
     if (!confirmed) return;
-
     setError('');
     try {
       await api.deleteChat(Number(id));
       setChatHistory((prev) => prev.filter((chat) => chat.id !== id));
-      if (activeChatId === id) {
-        setMessages([]);
-        setActiveChatId(null);
-        setCurrentDetectedSigns([]);
-      }
+      if (activeChatId === id) { setMessages([]); setActiveChatId(null); setCurrentDetectedSigns([]); }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không thể xóa đoạn chat.');
     }
@@ -190,82 +176,76 @@ export default function App() {
 
   const handleSuggestionClick = (suggestion: string) => {
     const suggestions: Record<string, string> = {
-      upload: 'Tôi muốn tải ảnh biển báo lên để nhận diện',
-      search: 'Biển báo cấm đi ngược chiều có nghĩa gì?',
-      list: 'Cho tôi xem danh sách biển báo phổ biến',
-      map: 'Khi gặp nhiều biển báo cùng lúc thì cần ưu tiên biển nào?',
+      meaning: 'Biển cấm đi ngược chiều có ý nghĩa gì?',
+      vehicle: 'Tôi đi xe máy gặp biển cấm xe ô tô, tôi có được đi tiếp không?',
+      speed: 'Tôi đang chạy 60km/h, gặp biển tốc độ tối đa cho phép 40, tôi phải làm gì?',
+      parking: 'Biển cấm dừng xe và đỗ xe với biển cấm đỗ xe khác nhau thế nào?',
     };
     handleSendMessage(suggestions[suggestion] || 'Tôi cần tư vấn về biển báo giao thông.');
   };
 
   const handleSendMessage = async (content: string, image?: File) => {
     if (!content.trim() && !image) return;
-
     const imageUrl = image ? URL.createObjectURL(image) : undefined;
-    const userMessage: Message = {
-      id: `local-${Date.now()}`,
-      role: 'user',
-      content: content || 'Đã gửi ảnh biển báo',
-      timestamp: formatTime(),
-      imageUrl,
-    };
-
+    const userMessage: Message = { id: `local-${Date.now()}`, role: 'user', content: content || 'Đã gửi ảnh biển báo', timestamp: formatTime(), imageUrl };
     setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
     setError('');
-
     try {
       if (image) {
         const userQuestion = content || 'Phân tích ảnh biển báo và hướng dẫn người tham gia giao thông.';
         const response = await api.analyzeImage(image, userQuestion, activeChatIdNumber);
         setActiveChatId(String(response.chat_id));
-        const detectedCodes = response.detections
-          .map((detection) => detection.code)
-          .filter((code): code is string => Boolean(code));
-        setCurrentDetectedSigns(detectedCodes);
-        const aiMessage: Message = {
-          id: `ai-${Date.now()}`,
-          role: 'ai',
-          content: response.answer,
-          timestamp: formatTime(),
+        setCurrentDetectedSigns(response.detections.map((d) => d.code).filter((c): c is string => Boolean(c)));
+        setMessages((prev) => [...prev, {
+          id: `ai-${Date.now()}`, role: 'ai', content: response.answer, timestamp: formatTime(),
           annotatedImageUrl: response.annotated_image || undefined,
           signResults: detectionsToSignResults(response.detections, imageUrl),
-        };
-        setMessages((prev) => [...prev, aiMessage]);
+        }]);
       } else {
         const response = await api.chat(content, currentDetectedSigns, activeChatIdNumber);
         setActiveChatId(String(response.chat_id));
-        const aiMessage: Message = {
-          id: `ai-${Date.now()}`,
-          role: 'ai',
-          content: response.answer,
-          timestamp: formatTime(),
-        };
-        setMessages((prev) => [...prev, aiMessage]);
+        setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, role: 'ai', content: response.answer, timestamp: formatTime() }]);
       }
-
       await loadChats();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không thể kết nối backend.');
-    } finally {
-      setIsLoading(false);
-    }
+    } finally { setIsLoading(false); }
   };
 
   if (booting) {
     return (
-      <div className="h-screen flex items-center justify-center" style={{ background: '#F5F8FC', color: '#5A5A72' }}>
-        Đang kiểm tra phiên đăng nhập...
+      <div
+        className="h-screen flex flex-col items-center justify-center gap-5 animate-fadeIn"
+        style={{ background: 'linear-gradient(135deg, #F0F4FF 0%, #E8F0FE 50%, #F0FFF4 100%)' }}
+      >
+        <div className="relative">
+          <img
+            src="/logo.png"
+            alt="TrafficVision AI"
+            className="w-16 h-16 rounded-2xl animate-float object-cover"
+            style={{ boxShadow: '0 12px 32px rgba(0, 0, 0, 0.15)' }}
+          />
+          <div
+            className="absolute -inset-3 rounded-3xl animate-pulseGlow"
+            style={{ border: '2px solid rgba(37, 99, 235, 0.1)' }}
+          />
+        </div>
+        <div className="text-center">
+          <p style={{ color: '#334155', fontSize: '15px', fontWeight: 600 }}>TrafficVision AI</p>
+          <p style={{ color: '#94A3B8', fontSize: '13px', marginTop: '4px' }}>Đang khởi tạo...</p>
+        </div>
       </div>
     );
   }
 
-  if (!user) {
-    return <AuthScreen onAuthenticated={handleAuthenticated} />;
-  }
+  if (!user) return <AuthScreen onAuthenticated={handleAuthenticated} />;
 
   return (
-    <div className="flex h-screen" style={{ background: '#F5F8FC' }}>
+    <div
+      className="flex h-screen overflow-hidden"
+      style={{ background: 'linear-gradient(160deg, #F0F4FF 0%, #F5F7FA 40%, #F0FFF4 100%)' }}
+    >
       <Sidebar
         onNewChat={handleNewChat}
         chatHistory={chatHistory}
@@ -280,7 +260,22 @@ export default function App() {
         <ChatHeader />
 
         {error && (
-          <div className="mx-6 mt-4 rounded-lg px-4 py-3" style={{ background: '#FDEDEC', color: '#A93226', fontSize: '14px' }}>
+          <div
+            className="mx-6 mt-4 flex items-center gap-2.5 rounded-2xl px-4 py-3 animate-fadeInDown"
+            style={{
+              background: 'linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%)',
+              border: '1px solid rgba(239, 68, 68, 0.12)',
+              boxShadow: '0 4px 12px rgba(239, 68, 68, 0.08)',
+              color: '#B91C1C',
+              fontSize: '13.5px',
+            }}
+          >
+            <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
+              style={{ background: 'rgba(239, 68, 68, 0.12)' }}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round">
+                <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
             {error}
           </div>
         )}
@@ -289,12 +284,22 @@ export default function App() {
           {messages.length === 0 ? (
             <WelcomeScreen onSuggestionClick={handleSuggestionClick} />
           ) : (
-            <div className="h-full overflow-y-auto overflow-x-hidden px-6 py-6 pb-10">
+            <div className="h-full overflow-y-auto overflow-x-hidden px-6 py-6 pb-10 scrollbar-thin">
               <div className="max-w-4xl mx-auto">
-                {messages.map((message) => (
-                  <ChatMessage key={message.id} message={message} />
+                {messages.map((message, i) => (
+                  <div
+                    key={message.id}
+                    className={message.role === 'user' ? 'animate-slideInRight' : 'animate-slideInLeft'}
+                    style={{ animationDelay: `${Math.min(i * 40, 300)}ms` }}
+                  >
+                    <ChatMessage message={message} />
+                  </div>
                 ))}
-                {isLoading && <LoadingMessage />}
+                {isLoading && (
+                  <div className="animate-fadeInUp">
+                    <LoadingMessage />
+                  </div>
+                )}
                 <div ref={messagesEndRef} />
               </div>
             </div>

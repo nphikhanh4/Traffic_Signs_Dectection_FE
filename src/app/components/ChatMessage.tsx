@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback } from '@radix-ui/react-avatar';
+import { Bot } from 'lucide-react';
 import { SignResultCard } from './SignResultCard';
 
 export interface Message {
@@ -13,16 +14,16 @@ export interface Message {
 }
 
 export interface SignResult {
-    imageUrl: string;
-    bbox?: number[];
-    code: string;
-    name: string;
-    meaning?: string | null;
-    actionRequired?: string | null;
-    legalReference?: string | null;
-    speedLimit?: number | null;
-    confidence: number;
-    category: 'Cấm' | 'Nguy hiểm' | 'Hiệu lệnh' | 'Chỉ dẫn';
+  imageUrl: string;
+  bbox?: number[];
+  code: string;
+  name: string;
+  meaning?: string | null;
+  actionRequired?: string | null;
+  legalReference?: string | null;
+  speedLimit?: number | null;
+  confidence: number;
+  category: 'Cấm' | 'Nguy hiểm' | 'Hiệu lệnh' | 'Chỉ dẫn';
 }
 
 interface ChatMessageProps {
@@ -33,35 +34,60 @@ export function ChatMessage({ message }: ChatMessageProps) {
   const isUser = message.role === 'user';
 
   return (
-    <div className={`flex gap-3 mb-6 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
+    <div className={`flex gap-3.5 mb-7 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
       {/* Avatar */}
       {!isUser && (
-        <Avatar className="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0" style={{ background: '#F5A623' }}>
-          <AvatarFallback>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
-              <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z" />
-            </svg>
-          </AvatarFallback>
-        </Avatar>
+        <div
+          className="w-9 h-9 rounded-2xl flex items-center justify-center flex-shrink-0"
+          style={{
+            background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+            boxShadow: '0 4px 12px rgba(245, 158, 11, 0.3)',
+          }}
+        >
+          <Bot size={17} color="white" />
+        </div>
       )}
       {isUser && (
-        <Avatar className="w-7 h-7 rounded-full overflow-hidden bg-[#1A7FD4] flex items-center justify-center flex-shrink-0">
-          <AvatarFallback className="text-white font-medium" style={{ fontSize: '12px' }}>
+        <Avatar
+          className="w-9 h-9 rounded-2xl overflow-hidden flex items-center justify-center flex-shrink-0"
+          style={{
+            background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
+            boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
+          }}
+        >
+          <AvatarFallback className="text-white font-semibold" style={{ fontSize: '12px' }}>
             NA
           </AvatarFallback>
         </Avatar>
       )}
 
       {/* Message content */}
-      <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`} style={{ maxWidth: isUser ? '60%' : '70%' }}>
+      <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`} style={{ maxWidth: isUser ? '60%' : '75%' }}>
         <div
-          className="rounded-xl px-4 py-3"
+          className="px-5 py-3.5 transition-all duration-200"
           style={{
-            background: isUser ? '#1A7FD4' : '#FFFFFF',
-            color: isUser ? '#FFFFFF' : '#1A1A2E',
-            border: isUser ? 'none' : '0.5px solid rgba(0, 0, 0, 0.1)',
-            fontSize: '15px',
-            lineHeight: 1.6,
+            background: isUser
+              ? 'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)'
+              : 'rgba(255, 255, 255, 0.85)',
+            backdropFilter: isUser ? 'none' : 'blur(8px)',
+            color: isUser ? '#FFFFFF' : '#1E293B',
+            border: isUser ? 'none' : '1px solid rgba(255, 255, 255, 0.6)',
+            boxShadow: isUser
+              ? '0 6px 20px rgba(37, 99, 235, 0.25), 0 2px 4px rgba(37, 99, 235, 0.12)'
+              : '0 4px 16px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03)',
+            fontSize: '14.5px',
+            lineHeight: 1.75,
+            borderRadius: isUser ? '22px 22px 6px 22px' : '22px 22px 22px 6px',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.boxShadow = isUser
+              ? '0 8px 28px rgba(37, 99, 235, 0.3), 0 3px 6px rgba(37, 99, 235, 0.15)'
+              : '0 8px 24px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.boxShadow = isUser
+              ? '0 6px 20px rgba(37, 99, 235, 0.25), 0 2px 4px rgba(37, 99, 235, 0.12)'
+              : '0 4px 16px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03)';
           }}
         >
           {message.imageUrl && (
@@ -69,22 +95,30 @@ export function ChatMessage({ message }: ChatMessageProps) {
               <img
                 src={message.imageUrl}
                 alt="Uploaded"
-                className="rounded-lg max-w-full"
-                style={{ maxHeight: '200px', objectFit: 'cover' }}
+                className="rounded-xl max-w-full"
+                style={{
+                  maxHeight: '220px',
+                  objectFit: 'cover',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.12)',
+                }}
               />
             </div>
           )}
           <p style={{ whiteSpace: 'pre-wrap' }}>{message.content}</p>
         </div>
 
+        {/* Annotated image */}
         {!isUser && message.annotatedImageUrl && (
           <div
-            className="mt-3 rounded-lg overflow-hidden bg-white"
+            className="mt-3 rounded-2xl overflow-hidden transition-all duration-200"
             style={{
-              border: '1px solid rgba(0, 0, 0, 0.1)',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+              background: '#FFFFFF',
+              border: '1px solid rgba(0, 0, 0, 0.04)',
+              boxShadow: '0 6px 24px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.03)',
               maxWidth: 'min(720px, 100%)',
             }}
+            onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 10px 32px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.04)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 6px 24px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.03)'; }}
           >
             <img
               src={message.annotatedImageUrl}
@@ -95,7 +129,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
           </div>
         )}
 
-        {/* Sign result card (AI only) */}
+        {/* Sign result cards */}
         {!isUser && (message.signResults?.length || message.signResult) && (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {(message.signResults?.length ? message.signResults : message.signResult ? [message.signResult] : []).map((result, index) => (
@@ -105,7 +139,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
         )}
 
         {/* Timestamp */}
-        <div className="mt-1 px-2" style={{ fontSize: '12px', color: '#9A9AAF' }}>
+        <div className="mt-2 px-1" style={{ fontSize: '11px', color: '#94A3B8', fontWeight: 500 }}>
           {message.timestamp}
         </div>
       </div>
@@ -115,25 +149,33 @@ export function ChatMessage({ message }: ChatMessageProps) {
 
 export function LoadingMessage() {
   return (
-    <div className="flex gap-3 mb-6">
-      <Avatar className="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0" style={{ background: '#F5A623' }}>
-        <AvatarFallback>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
-            <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z" />
-          </svg>
-        </AvatarFallback>
-      </Avatar>
-
+    <div className="flex gap-3.5 mb-7">
       <div
-        className="rounded-xl px-4 py-3 flex gap-1"
+        className="w-9 h-9 rounded-2xl flex items-center justify-center flex-shrink-0"
         style={{
-          background: '#FFFFFF',
-          border: '0.5px solid rgba(0, 0, 0, 0.1)',
+          background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+          boxShadow: '0 4px 12px rgba(245, 158, 11, 0.3)',
         }}
       >
-        <div className="w-2 h-2 rounded-full bg-[#9A9AAF] animate-bounce" style={{ animationDelay: '0ms' }} />
-        <div className="w-2 h-2 rounded-full bg-[#9A9AAF] animate-bounce" style={{ animationDelay: '150ms' }} />
-        <div className="w-2 h-2 rounded-full bg-[#9A9AAF] animate-bounce" style={{ animationDelay: '300ms' }} />
+        <Bot size={17} color="white" />
+      </div>
+
+      <div
+        className="px-6 py-5 flex gap-2 items-center"
+        style={{
+          background: 'rgba(255, 255, 255, 0.85)',
+          backdropFilter: 'blur(8px)',
+          border: '1px solid rgba(255, 255, 255, 0.6)',
+          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03)',
+          borderRadius: '22px 22px 22px 6px',
+        }}
+      >
+        <div className="flex gap-1.5">
+          <div className="w-2.5 h-2.5 rounded-full animate-bounce" style={{ background: 'linear-gradient(135deg, #F59E0B, #D97706)', animationDelay: '0ms' }} />
+          <div className="w-2.5 h-2.5 rounded-full animate-bounce" style={{ background: 'linear-gradient(135deg, #2563EB, #1D4ED8)', animationDelay: '150ms' }} />
+          <div className="w-2.5 h-2.5 rounded-full animate-bounce" style={{ background: 'linear-gradient(135deg, #10B981, #059669)', animationDelay: '300ms' }} />
+        </div>
+        <span style={{ fontSize: '12.5px', color: '#94A3B8', marginLeft: '4px' }}>Đang phân tích...</span>
       </div>
     </div>
   );
